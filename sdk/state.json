@@ -1,1 +1,5 @@
-{"version":"0.1.0","typescriptName":"demo-video","pythonName":"demo-video"}
+{
+  "version": "0.1.1",
+  "typescriptName": "demo-video",
+  "pythonName": "demo-video"
+}
