@@ -3,7 +3,7 @@
   "info": {
     "title": "Studio Video API",
     "version": "1.0.0",
-    "description": "Synthetic demonstration API used in the SDK Foundry acceptance suite."
+    "description": "Synthetic demonstration API used in the Kachori acceptance suite."
   },
   "servers": [
     {
