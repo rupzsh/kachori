@@ -1,0 +1,75 @@
+name: Kachori SDK releases
+on:
+  push:
+    branches: [main]
+    paths: [api.json, 'sdk/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kachori-main
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.x'
+      - run: pipx install uv==0.13.12
+      - run: bash scripts/propose.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: status
+        run: |
+          if [[ "$(git branch --show-current)" == main ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+    outputs:
+      ready: ${{ steps.status.outputs.ready }}
+  package:
+    needs: propose
+    if: needs.propose.outputs.ready == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.x'
+      - run: pipx install uv==0.13.12
+      - run: npm test && npm run release:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-packages
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: package
+    if: vars.KACHORI_PRIVATE_PUBLISH == 'true'
+    environment: private-release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.x'
+      - run: pipx install uv==0.13.12
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdk-packages
+          path: dist/
+      - run: bash scripts/publish.sh
+        env:
+          NPM_REGISTRY: ${{ vars.NPM_REGISTRY }}
+          PYTHON_UPLOAD_URL: ${{ vars.PYTHON_UPLOAD_URL }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          UV_PUBLISH_TOKEN: ${{ secrets.PYTHON_TOKEN }}

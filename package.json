@@ -1,0 +1,17 @@
+{
+  "name": "kachori-local",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "release:check": "node bin/release.mjs verify",
+    "release:prepare": "node bin/release.mjs prepare",
+    "release:build": "bash scripts/build.sh",
+    "test": "node --test",
+    "start": "node src/local-server.mjs",
+    "test:e2e": "node scripts/e2e.mjs"
+  }
+}
