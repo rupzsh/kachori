@@ -116,6 +116,7 @@ export type Schema_videoJob = { "preview_url"?: string; "state": "queued" | "com
 export class Client {
   private readonly config: ClientOptions;
   constructor(config: ClientOptions = {}) { this.config = { ...config, baseUrl: config.baseUrl ?? "http://127.0.0.1:8641" }; }
+  getHealth(args: { signal?: AbortSignal } = {}): Promise<undefined> { return request(this.config, {"method":"GET","path":"/health","bodyRequired":false,"params":[],"auth":[]}, args) as Promise<undefined>; }
   createVideo(args: { body: Schema_createVideoRequest; signal?: AbortSignal }): Promise<Schema_videoJob> { return request(this.config, {"method":"POST","path":"/videos","body":"application/json","bodyRequired":true,"params":[],"auth":[[{"key":"ApiToken","in":"header","name":"Authorization","prefix":"Bearer "}]]}, args) as Promise<Schema_videoJob>; }
   getVideo(args: { path: { "video_id": string }; query?: { "include_preview"?: boolean }; signal?: AbortSignal }): Promise<Schema_videoJob> { return request(this.config, {"method":"GET","path":"/videos/{video_id}","bodyRequired":false,"params":[{"name":"video_id","in":"path","required":true,"explode":false},{"name":"include_preview","in":"query","required":false,"explode":true}],"auth":[[{"key":"ApiToken","in":"header","name":"Authorization","prefix":"Bearer "}]]}, args) as Promise<Schema_videoJob>; }
 }
