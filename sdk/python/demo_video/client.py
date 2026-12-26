@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-_METADATA = json.loads("{\"baseUrl\":\"http://127.0.0.1:8641\",\"schemes\":{\"ApiToken\":{\"type\":\"bearer\"}},\"ops\":{\"create_video\":{\"method\":\"POST\",\"path\":\"/videos\",\"params\":[],\"security\":[{\"ApiToken\":[]}],\"bodyRequired\":true},\"get_video\":{\"method\":\"GET\",\"path\":\"/videos/{video_id}\",\"params\":[{\"in\":\"path\",\"name\":\"video_id\",\"required\":true,\"explode\":false},{\"in\":\"query\",\"name\":\"include_preview\",\"required\":false,\"explode\":true}],\"security\":[{\"ApiToken\":[]}],\"bodyRequired\":false}}}")
+_METADATA = json.loads("{\"baseUrl\":\"http://127.0.0.1:8641\",\"schemes\":{\"ApiToken\":{\"type\":\"bearer\"}},\"ops\":{\"get_health\":{\"method\":\"GET\",\"path\":\"/health\",\"params\":[],\"security\":[],\"bodyRequired\":false},\"create_video\":{\"method\":\"POST\",\"path\":\"/videos\",\"params\":[],\"security\":[{\"ApiToken\":[]}],\"bodyRequired\":true},\"get_video\":{\"method\":\"GET\",\"path\":\"/videos/{video_id}\",\"params\":[{\"in\":\"path\",\"name\":\"video_id\",\"required\":true,\"explode\":false},{\"in\":\"query\",\"name\":\"include_preview\",\"required\":false,\"explode\":true}],\"security\":[{\"ApiToken\":[]}],\"bodyRequired\":false}}}")
 _MISSING = object()
 
 
@@ -156,6 +156,10 @@ class Client:
                 raise ApiError(exc.code, exc.read()) from exc
             finally:
                 exc.close()
+
+    def get_health(self) -> Any:
+        """Make a GET API request."""
+        return self._send("get_health", {}, _MISSING)
 
     def create_video(self, *, body: Any = _MISSING) -> Any:
         """Make a POST API request."""
